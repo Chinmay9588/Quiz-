@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Quiz Application</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .quiz-container {
+      background: #222;
+      padding: 20px;
+      border-radius: 15px;
+      width: 400px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
+
+    h2 {
+      margin-bottom: 15px;
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      margin: 8px 0;
+      padding: 10px;
+      background: #444;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn:hover {
+      background: #667eea;
+    }
+
+    #next-btn {
+      margin-top: 15px;
+      display: none;
+      background: #ff9800;
+    }
+
+    #timer {
+      font-weight: bold;
+      margin-bottom: 10px;
+      color: #ffeb3b;
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-container">
+    <h2 id="question">Question Text</h2>
+    <p id="timer">Time left: 10s</p>
+    <div id="answer-buttons"></div>
+    <button id="next-btn" class="btn">Next</button>
+    <p id="score"></p>
+    <p id="high-score"></p>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        question: "What does HTML stand for?",
+        answers: [
+          { text: "Hyper Text Markup Language", correct: true },
+          { text: "Home Tool Markup Language", correct: false },
+          { text: "Hyperlinks and Text Markup Language", correct: false },
+          { text: "Hyper Text Machine Language", correct: false }
+        ]
+      },
+      {
+        question: "Which is the latest version of HTML?",
+        answers: [
+          { text: "HTML3", correct: false },
+          { text: "HTML5", correct: true },
+          { text: "XHTML", correct: false },
+          { text: "HTML4", correct: false }
+        ]
+      },
+      {
+        question: "Which tag is used to create a hyperlink?",
+        answers: [
+          { text: "<link>", correct: false },
+          { text: "<a>", correct: true },
+          { text: "<href>", correct: false },
+          { text: "<hyper>", correct: false }
+        ]
+      },
+      {
+        question: "Which HTML tag is used to display an image?",
+        answers: [
+          { text: "<img>", correct: true },
+          { text: "<image>", correct: false },
+          { text: "<src>", correct: false },
+          { text: "<picture>", correct: false }
+        ]
+      },
+      {
+        question: "Which property in CSS is used to change text color?",
+        answers: [
+          { text: "font-color", correct: false },
+          { text: "color", correct: true },
+          { text: "text-color", correct: false },
+          { text: "background-color", correct: false }
+        ]
+      },
+      {
+        question: "Inside which HTML element do we put JavaScript code?",
+        answers: [
+          { text: "<script>", correct: true },
+          { text: "<js>", correct: false },
+          { text: "<javascript>", correct: false },
+          { text: "<code>", correct: false }
+        ]
+      },
+      {
+        question: "Which symbol is used for comments in JavaScript?",
+        answers: [
+          { text: "//", correct: true },
+          { text: "/*", correct: false },
+          { text: "<!-- -->", correct: false },
+          { text: "#", correct: false }
+        ]
+      },
+      {
+        question: "Which method is used to print in JavaScript console?",
+        answers: [
+          { text: "console.write()", correct: false },
+          { text: "console.log()", correct: true },
+          { text: "print()", correct: false },
+          { text: "document.log()", correct: false }
+        ]
+      }
+    ];
+
+    const questionElement = document.getElementById("question");
+    const answerButtons = document.getElementById("answer-buttons");
+    const nextButton = document.getElementById("next-btn");
+    const timerElement = document.getElementById("timer");
+    const scoreElement = document.getElementById("score");
+    const highScoreElement = document.getElementById("high-score");
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timeLeft = 10;
+    let timer;
+
+    function startQuiz() {
+      currentQuestionIndex = 0;
+      score = 0;
+      nextButton.innerHTML = "Next";
+      showQuestion();
+      showHighScore();
+    }
+
+    function showQuestion() {
+      resetState();
+      let currentQuestion = questions[currentQuestionIndex];
+      questionElement.innerHTML = currentQuestion.question;
+
+      currentQuestion.answers.forEach(answer => {
+        const button = document.createElement("button");
+        button.innerHTML = answer.text;
+        button.classList.add("btn");
+        if (answer.correct) {
+          button.dataset.correct = answer.correct;
+        }
+        button.addEventListener("click", selectAnswer);
+        answerButtons.appendChild(button);
+      });
+
+      startTimer();
+    }
+
+    function resetState() {
+      clearInterval(timer);
+      timeLeft = 10;
+      timerElement.innerHTML = `Time left: ${timeLeft}s`;
+      nextButton.style.display = "none";
+      while (answerButtons.firstChild) {
+        answerButtons.removeChild(answerButtons.firstChild);
+      }
+    }
+
+    function startTimer() {
+      timer = setInterval(() => {
+        timeLeft--;
+        timerElement.innerHTML = `Time left: ${timeLeft}s`;
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          nextButton.style.display = "block";
+          Array.from(answerButtons.children).forEach(button => button.disabled = true);
+        }
+      }, 1000);
+    }
+
+    function selectAnswer(e) {
+      clearInterval(timer);
+      const selectedBtn = e.target;
+      const isCorrect = selectedBtn.dataset.correct === "true";
+      if (isCorrect) {
+        selectedBtn.style.background = "green";
+        score++;
+      } else {
+        selectedBtn.style.background = "red";
+      }
+
+      Array.from(answerButtons.children).forEach(button => {
+        if (button.dataset.correct === "true") {
+          button.style.background = "green";
+        }
+        button.disabled = true;
+      });
+      nextButton.style.display = "block";
+    }
+
+    function showScore() {
+      resetState();
+      questionElement.innerHTML = `You scored ${score} out of ${questions.length}!`;
+      scoreElement.innerHTML = `Your Score: ${score}`;
+      
+      let highScore = localStorage.getItem("highScore") || 0;
+      if (score > highScore) {
+        localStorage.setItem("highScore", score);
+        highScore = score;
+      }
+      highScoreElement.innerHTML = `High Score: ${highScore}`;
+      nextButton.innerHTML = "Play Again";
+      nextButton.style.display = "block";
+    }
+
+    function showHighScore() {
+      let highScore = localStorage.getItem("highScore") || 0;
+      highScoreElement.innerHTML = `High Score: ${highScore}`;
+    }
+
+    function handleNextButton() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < questions.length) {
+        showQuestion();
+      } else {
+        showScore();
+      }
+    }
+
+    nextButton.addEventListener("click", () => {
+      if (currentQuestionIndex < questions.length) {
+        handleNextButton();
+      } else {
+        startQuiz();
+      }
+    });
+
+    startQuiz();
+  </script>
+</body>
+</html>

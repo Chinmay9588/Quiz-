@@ -1,0 +1,46 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎯 Interactive Quiz Game</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="quiz-container">
+    <header>
+      <h1>🎯 Ultimate Quiz Challenge</h1>
+      <div class="progress-bar">
+        <div id="progress"></div>
+      </div>
+    </header>
+
+    <main>
+      <h2 id="question">Question will appear here</h2>
+      <p id="timer">⏳ Time left: 10s</p>
+      <div id="answer-buttons" class="answer-grid"></div>
+      <button id="next-btn" class="btn next-btn">Next ➡️</button>
+      
+    </main>
+
+    <footer>
+      <p id="score">Your Score: 0</p>
+      <p id="high-score">🏆 High Score: 0</p>
+    </footer>
+  </div>
+
+  <!-- 🎉 Confetti Canvas -->
+  <canvas id="confetti"></canvas>
+
+  <!-- 🔊 Sound Effects -->
+  <audio id="correct-sound" src="correct.mp3.wav" preload="auto"></audio>
+  <audio id="wrong-sound" src="wrong.mp3.wav" preload="auto"></audio>
+
+  <!-- Script -->
+  <script src="script.js"></script>
+   
+</body>
+</html>
+
